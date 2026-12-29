@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Árvore da família</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<style>html,body{height:100%}body{margin:0;background:#123c2f;color:#fff;font:18px/1.5 Verdana,sans-serif;display:grid;place-items:center}main{width:min(420px,100% - 40px)}h1{font-size:34px;line-height:1.1;margin:0 0 8px}p{color:#d3e6da}label{display:block;margin:18px 0 6px}input,button{font:inherit;box-sizing:border-box;width:100%;min-height:50px;border-radius:14px;border:0;padding:10px 16px}button{background:#ffd45e;color:#10261d;font-weight:700;margin-top:12px;cursor:pointer}:focus-visible{outline:3px solid #7fc4ff;outline-offset:2px}</style></head>
+<body><main><h1>Árvore da família</h1><p id="m" role="status">Abrindo…</p><form id="f" hidden><label for="k">Senha da família</label><input id="k" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Entrar</button></form></main>
+<script>
+(async()=>{const $=i=>document.getElementById(i),u=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),lim=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/[\s-]+/g,'-');
+const pede=t=>{$('m').textContent=t;$('f').hidden=false};let D;
+async function abre(k){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(k),'PBKDF2',false,['deriveKey']);const c=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u(D.s),iterations:D.n},m,{name:'AES-GCM',length:256},false,['decrypt']);const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u(D.i)},c,u(D.c)));try{localStorage.setItem('arvore-chave',k)}catch{}if(location.hash.startsWith('#k='))history.replaceState(null,'',location.pathname);document.open();document.write(h);document.close()}
+$('f').onsubmit=async e=>{e.preventDefault();$('m').textContent='Abrindo…';try{await abre(lim($('k').value))}catch{pede('Essa senha não abriu. Confira com o Andre.')}};
+try{D=await(await fetch('dados.json',{cache:'no-cache'})).json()}catch{return $('m').textContent='Não consegui carregar. Confira a internet e abra de novo.'}
+let k=location.hash.startsWith('#k=')?lim(decodeURIComponent(location.hash.slice(3))):'';if(!k)try{k=localStorage.getItem('arvore-chave')||''}catch{}
+if(!k)return pede('Digite a senha que o Andre mandou.');try{await abre(k)}catch{pede('O link não abriu. Digite a senha que o Andre mandou.')}})();
+</script></body></html>
